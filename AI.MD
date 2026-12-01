@@ -18,7 +18,7 @@
 | 3 | 2026-12-01 | `bsp/bsp_uart.*`、`bsp/bsp_gpio.*`、`application/selfcheck.*`、`Core/Src/main.c`、`CMakeLists.txt` | T0 板级自检：USART1 日志、复位原因解析、LED 1 Hz、按键 20 ms 消抖 | 采用 | 编译通过 0 警告；FLASH 18640 B / RAM 2536 B | `f88dbdb` |
 | 4 | 2026-12-01 | `application/sys_status.*`、`application/homing.*`、`application/interp.*`、`application/servo.c`、`Core/Src/main.c`、`CMakeLists.txt` | T3：status 状态位；上电慢速回零；Interp_MoveToEx；目标越限钳位并计数 | 采用 | 编译通过 0 警告；FLASH 19288 B / RAM 2552 B | `0be6b51` |
 | 5 | 2026-12-01 | `components/mpu6050.*`、`application/attitude.*`、`application/servo_config.h`、`application/interp.*`、`Core/Src/main.c`、`CMakeLists.txt` | T4：MPU6050 驱动、静止零偏校准、目标/实测倾角对比、I2C 断线 1 s 安全态与恢复 | 采用 | 编译通过 0 警告；FLASH 26108 B / RAM 2624 B | `1ee3bb2` |
-| 6 | 2026-12-01 | `CMakeLists.txt`、`.vscode/tasks.json`、`.vscode/launch.json`、`.vscode/settings.json`、`README.md` | 增加 CMake `flash` 目标（OpenOCD + ST-Link）与 VS Code 构建/烧录/调试配置，补全 README 烧录说明 | 采用 | `cmake --preset Debug` 输出"烧录目标可用"，`--target help` 列出 `flash`；README 命令与实际脚本一致 | `{{CODE_COMMIT}}` |
+| 6 | 2026-12-01 | `CMakeLists.txt`、`.vscode/tasks.json`、`.vscode/launch.json`、`.vscode/settings.json`、`README.md` | 增加 CMake `flash` 目标（OpenOCD + ST-Link）与 VS Code 构建/烧录/调试配置，补全 README 烧录说明 | 采用 | `cmake --preset Debug` 输出"烧录目标可用"，`--target help` 列出 `flash`；README 命令与实际脚本一致 | `7d91351` |
 
 ## 3. 未采用的部分
 
