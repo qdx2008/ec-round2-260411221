@@ -115,3 +115,36 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     components
 )
+# ============================================================
+# 烧录目标（任务书 2.2：ST-Link + OpenOCD）
+#   用法： cmake --build --preset Debug --target flash
+#   说明： 烧录完成后请按一下板子 RESET 键运行新固件
+#          （本机 ST-Link 的 NRST 未接线，无法软复位）
+# ============================================================
+find_program(OPENOCD_EXECUTABLE
+    NAMES openocd
+    HINTS "C:/msys64/ucrt64/bin" "$ENV{MSYS2_ROOT}/ucrt64/bin")
+
+if(OPENOCD_EXECUTABLE)
+    add_custom_target(flash
+        COMMAND "${OPENOCD_EXECUTABLE}"
+                -f interface/stlink-dap.cfg
+                -c "transport select dapdirect_swd"
+                -f target/stm32f1x.cfg
+                -c "reset_config none"
+                -c "adapter speed 100"
+                -c "init"
+                -c "sleep 2500"
+                -c "halt"
+                -c "flash write_image erase ${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_PROJECT_NAME}.elf"
+                -c "verify_image ${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_PROJECT_NAME}.elf"
+                -c "exit"
+        DEPENDS ${CMAKE_PROJECT_NAME}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        COMMENT "烧录 ${CMAKE_PROJECT_NAME}.elf (ST-Link + OpenOCD)"
+        VERBATIM)
+
+    message(STATUS "烧录目标可用: cmake --build --preset Debug --target flash")
+else()
+    message(WARNING "未找到 openocd 可执行文件，flash 目标不可用")
+endif()

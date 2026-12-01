@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "调试 (OpenOCD + ST-Link)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/ec-round2-260411221.elf",
+            "device": "STM32F103C8",
+            "configFiles": [
+                "interface/stlink-dap.cfg",
+                "target/stm32f1x.cfg"
+            ],
+            "openOCDLaunchCommands": [
+                "transport select dapdirect_swd",
+                "reset_config none",
+                "adapter speed 100"
+            ],
+            "runToEntryPoint": "main",
+            "preLaunchTask": "构建 Debug",
+            "showDevDebugOutput": "none"
+        }
+    ]
+}

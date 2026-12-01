@@ -38,7 +38,39 @@ cmake --build build
 
 ### 烧录
 
-调试器：ST-Link（SWD），工具链：OpenOCD / pyOCD，具体配置见 `.vscode/`。
+调试器 **ST-Link（SWD）**，工具链 **OpenOCD**（任务书 2.2），相关配置见 `.vscode/`。
+
+一条命令烧录（先构建，再烧录并校验）：
+
+```bash
+cmake --build --preset Debug --target flash
+```
+
+等效的 OpenOCD 命令（本机实测参数，速度为 100 kHz 以兼容 ST-Link 克隆）：
+
+```bash
+openocd -f interface/stlink-dap.cfg \
+        -c "transport select dapdirect_swd" \
+        -f target/stm32f1x.cfg \
+        -c "reset_config none" -c "adapter speed 100" \
+        -c "init" -c "halt" \
+        -c "flash write_image erase build/Debug/ec-round2-260411221.elf" \
+        -c "verify_image build/Debug/ec-round2-260411221.elf" \
+        -c "exit"
+```
+
+> 注：本机 ST-Link 的 NRST 未接线，OpenOCD 无法软复位目标，因此 **烧录完成后需按一下板子 RESET 键**（或断电重上）运行新固件。
+
+### VS Code 工作流
+
+打开仓库文件夹后：
+
+| 操作 | 快捷键 |
+|---|---|
+| 构建 Debug | `Ctrl + Shift + B` |
+| 构建 Release / 烧录 | `Ctrl + Shift + P` → `Tasks: Run Task` → 选择 |
+| 调试（Cortex-Debug） | `F5`，需安装 `Cortex-Debug` 扩展 |
+
 
 ## 接线表
 
