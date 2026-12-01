@@ -20,6 +20,8 @@
 | 5 | 2026-12-01 | `components/mpu6050.*`、`application/attitude.*`、`application/servo_config.h`、`application/interp.*`、`Core/Src/main.c`、`CMakeLists.txt` | T4：MPU6050 驱动、静止零偏校准、目标/实测倾角对比、I2C 断线 1 s 安全态与恢复 | 采用 | 编译通过 0 警告；FLASH 26108 B / RAM 2624 B | `1ee3bb2` |
 | 6 | 2026-12-01 | `CMakeLists.txt`、`.vscode/tasks.json`、`.vscode/launch.json`、`.vscode/settings.json`、`README.md` | 增加 CMake `flash` 目标（OpenOCD + ST-Link）与 VS Code 构建/烧录/调试配置，补全 README 烧录说明 | 采用 | `cmake --preset Debug` 输出"烧录目标可用"，`--target help` 列出 `flash`；README 命令与实际脚本一致 | `7d91351` |
 
+| 7 | 2026-12-01 | `application/interp.c`、`application/servo.c`、`application/servo_config.h` | 为答辩补充逐行注释：算法推导、参数取值理由、失效边界 | 采用 | 编译通过 0 警告，代码逻辑未改动 | `559d5cb` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
