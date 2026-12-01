@@ -88,6 +88,7 @@ static const int16_t app_demo_pose[][4] =
 /* ================= 演示流程状态（非阻塞） ================= */
 static uint32_t app_pose_idx  = 0u;
 static uint32_t app_pose_tick = 0u;
+static uint8_t  app_demo_run  = 0u;   /* 0 = 待机（回零后不动），1 = 演示中 */
 
 /* USER CODE END 0 */
 
@@ -150,8 +151,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* T0：LED 1 Hz 闪烁 + 按键翻转 */
-    SelfCheck_Task();
+    /* T0：LED 1 Hz 闪烁 + 按键翻转；返回值表示本次是否有按键按下 */
+    const uint8_t key_event = SelfCheck_Task();
 
     /* T3：回零流程推进 + 状态位同步（bit3 正在运动） */
     Homing_Task();
@@ -159,6 +160,16 @@ int main(void)
 
     /* T4：姿态采样、目标/实测对比、I2C 故障安全态 */
     Attitude_Task();
+
+    /* 按键：在"待机"与"演示"之间切换（对应 T6 的手动/自动状态） */
+    if ((key_event != 0u) && (Homing_IsHomed() != 0))
+    {
+        app_demo_run  = (app_demo_run == 0u) ? 1u : 0u;
+        app_pose_tick = HAL_GetTick();      /* 切换后重新计时，避免立刻动作 */
+        SysStatus_SetAutoMode((int)app_demo_run);
+        BSP_LOG("[MODE] %s\r\n",
+                (app_demo_run != 0u) ? "自动：开始演示" : "手动：暂停演示");
+    }
 
     /* T3：目标超限被钳位时打印一次（钳位事件计数） */
     static uint32_t last_clamp_count = 0u;
@@ -169,8 +180,8 @@ int main(void)
                 (unsigned long)last_clamp_count);
     }
 
-    /* 非阻塞演示：回零完成后才开始；上一个位姿到位后停顿 600 ms */
-    if ((Homing_IsHomed() != 0) && (Interp_IsBusy() == 0) &&
+    /* 演示：仅在自动模式下推进；上一个位姿到位后停顿 600 ms 再下一个 */
+    if ((app_demo_run != 0u) && (Homing_IsHomed() != 0) && (Interp_IsBusy() == 0) &&
         ((HAL_GetTick() - app_pose_tick) >= APP_DEMO_DWELL_MS))
     {
         (void)Interp_MoveTo(app_demo_pose[app_pose_idx]);

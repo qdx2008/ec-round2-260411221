@@ -87,13 +87,15 @@ void SelfCheck_PrintBootInfo(void)
     BSP_LOG(" 自检完成，按键切换 LED：闪烁 <-> 常亮\r\n");
 }
 
-void SelfCheck_Task(void)
+uint8_t SelfCheck_Task(void)
 {
     const uint32_t now = HAL_GetTick();
+    uint8_t key_event = 0u;
 
-    /* 按键：翻转 LED 模式 */
+    /* 按键：翻转 LED 模式，同时把事件上报给调用者（主循环用它切换演示状态） */
     if (BSP_KEY_Pressed() != 0u)
     {
+        key_event = 1u;
         if (s_led_mode == LED_MODE_BLINK)
         {
             s_led_mode = LED_MODE_ON;
@@ -114,4 +116,6 @@ void SelfCheck_Task(void)
         s_led_tick = now;
         BSP_LED_Toggle();
     }
+
+    return key_event;
 }
