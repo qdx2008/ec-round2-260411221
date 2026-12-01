@@ -14,7 +14,7 @@
 | # | 日期 | 涉及文件 / 模块 | 用途 | 是否采用 | 验证方式 | commit |
 |---|---|---|---|---|---|---|
 | 1 | 2026-11-30 | `README.md`、`.gitignore`、`AI.MD`、`docs/设计说明.md`、`docs/供电与接口安全检查表.md`、`docs/任务清单.md` | 依据任务书生成仓库骨架与文档模板（构建说明、接线表、协议摘要、采购清单、安全检查表） | 采用 | 人工逐条对照任务书 5.1 / 1.5 / 附件一 / 附件三 核对 | `fbe2758` |
-| 2 | 2026-12-01 | `bsp/bsp_pwm.c`、`bsp/bsp_pwm.h`、`application/servo.c`、`application/servo.h`、`application/servo_config.h`、`application/interp.c`、`application/interp.h`、`Core/Src/main.c`、`Core/Src/stm32f1xx_it.c`、`CMakeLists.txt` | 生成舵机驱动分层（bsp/application）、角度到脉宽映射、软限位钳位、四轴同步梯形速度插补、1 ms 节拍挂载与演示动作序列 | 采用 | `cmake --preset Debug && cmake --build --preset Debug` 编译通过，0 警告；FLASH 11844 B / RAM 2192 B；人工核对脉宽上限 2400 µs 与软限位钳位逻辑 | `{{CODE_COMMIT}}` |
+| 2 | 2026-12-01 | `bsp/bsp_pwm.c`、`bsp/bsp_pwm.h`、`application/servo.c`、`application/servo.h`、`application/servo_config.h`、`application/interp.c`、`application/interp.h`、`Core/Src/main.c`、`Core/Src/stm32f1xx_it.c`、`CMakeLists.txt` | 生成舵机驱动分层（bsp/application）、角度到脉宽映射、软限位钳位、四轴同步梯形速度插补、1 ms 节拍挂载与演示动作序列 | 采用 | `cmake --preset Debug && cmake --build --preset Debug` 编译通过，0 警告；FLASH 11844 B / RAM 2192 B；人工核对脉宽上限 2400 µs 与软限位钳位逻辑 | `4130b55` |
 
 ## 3. 未采用的部分
 
