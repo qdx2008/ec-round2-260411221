@@ -17,7 +17,7 @@
 | 2 | 2026-12-01 | `bsp/bsp_pwm.*`、`application/servo.*`、`application/servo_config.h`、`application/interp.*`、`Core/Src/main.c`、`Core/Src/stm32f1xx_it.c`、`CMakeLists.txt` | 舵机驱动分层、角度到脉宽映射、软限位钳位、四轴同步梯形速度插补、1 ms 节拍与演示序列 | 采用 | 编译通过 0 警告；FLASH 11844 B / RAM 2192 B；人工核对脉宽上限 2400 µs 与钳位逻辑 | `4130b55` |
 | 3 | 2026-12-01 | `bsp/bsp_uart.*`、`bsp/bsp_gpio.*`、`application/selfcheck.*`、`Core/Src/main.c`、`CMakeLists.txt` | T0 板级自检：USART1 日志、复位原因解析、LED 1 Hz、按键 20 ms 消抖 | 采用 | 编译通过 0 警告；FLASH 18640 B / RAM 2536 B；核对 USART1 为 115200 8N1 | `f88dbdb` |
 | 4 | 2026-12-01 | `application/sys_status.*`、`application/homing.*`、`application/interp.*`、`application/servo.c`、`Core/Src/main.c`、`CMakeLists.txt` | T3：按附件一 4.1 实现 status 状态位；上电慢速回零（置位 bit1）；Interp_MoveToEx 支持最小时长；目标越限钳位并计数 | 采用 | 编译通过 0 警告；FLASH 19288 B / RAM 2552 B；代码走查：钳位后输出必在 500~2400 µs 内，回零结束后 bit1 清零 | `0be6b51` |
-| 5 | 2026-12-01 | `components/mpu6050.*`、`application/attitude.*`、`application/servo_config.h`、`application/interp.*`、`Core/Src/main.c`、`CMakeLists.txt` | T4：MPU6050 驱动（WHO_AM_I 检测、±2g/±500°/s）、静止零偏校准、目标倾角与实测俯仰角对比、I2C 断线 1 s 安全态与自动恢复、未接传感器时降级运行 | 采用 | 编译通过 0 警告；FLASH 26108 B / RAM 2624 B；代码走查：连续 1 s 读失败触发 `Interp_Abort()` 并置位 bit4/bit2；硬件实测待传感器接入 | `{{CODE_COMMIT}}` |
+| 5 | 2026-12-01 | `components/mpu6050.*`、`application/attitude.*`、`application/servo_config.h`、`application/interp.*`、`Core/Src/main.c`、`CMakeLists.txt` | T4：MPU6050 驱动（WHO_AM_I 检测、±2g/±500°/s）、静止零偏校准、目标倾角与实测俯仰角对比、I2C 断线 1 s 安全态与自动恢复、未接传感器时降级运行 | 采用 | 编译通过 0 警告；FLASH 26108 B / RAM 2624 B；代码走查：连续 1 s 读失败触发 `Interp_Abort()` 并置位 bit4/bit2；硬件实测待传感器接入 | `1ee3bb2` |
 
 ## 3. 未采用的部分
 
