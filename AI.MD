@@ -22,6 +22,8 @@
 
 | 7 | 2026-12-01 | `application/interp.c`、`application/servo.c`、`application/servo_config.h` | 为答辩补充逐行注释：算法推导、参数取值理由、失效边界 | 采用 | 编译通过 0 警告，代码逻辑未改动 | `559d5cb` |
 
+| 8 | 2026-12-01 | `Core/Src/main.c`、`application/selfcheck.c`、`application/selfcheck.h` | 演示改为按键控制的自动/手动模式：上电回零后待机，按键切换演示启停并同步 status bit0 | 采用 | 编译通过 0 警告；FLASH 26272 B / RAM 2624 B | `aab586a` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
