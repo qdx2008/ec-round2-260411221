@@ -59,4 +59,21 @@
 /* 插补周期（毫秒），1 ms 对应 1000 Hz，远高于任务书要求的 200 Hz */
 #define CTRL_TICK_MS            (1u)
 
+/* ============ 五、姿态传感器（T4） ============ */
+/*
+ * MPU6050 安装在小臂上，对应肘关节。
+ * 关节编号：0 底座 / 1 肩 / 2 肘 / 3 夹爪
+ */
+#define ATTITUDE_JOINT_IDX      (2)
+
+/*
+ * 目标倾角 = (关节角 - 零位) * 增益 + 偏移（单位：度）
+ * 装好机械臂后按实际几何关系修改：若小臂转过 θ，传感器所在平面也转过 θ，则增益为 1。
+ */
+#define ATTITUDE_TARGET_GAIN    (+1.0f)
+#define ATTITUDE_TARGET_OFFSET  (+0.0f)
+
+/* 实测俯仰角符号：传感器装配方向相反时改为 -1.0f */
+#define ATTITUDE_MEAS_SIGN      (+1.0f)
+
 #endif /* SERVO_CONFIG_H */

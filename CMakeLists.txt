@@ -106,3 +106,12 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     application/sys_status.c
     application/homing.c
 )
+# ---- T4 I2C 姿态检测 ----
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    components/mpu6050.c
+    application/attitude.c
+)
+
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    components
+)

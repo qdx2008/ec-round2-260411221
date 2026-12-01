@@ -140,6 +140,13 @@ int Interp_IsBusy(void)
     return (int)s_busy;
 }
 
+void Interp_Abort(void)
+{
+    s_busy        = 0u;
+    s_elapsed_ms  = 0u;
+    s_duration_ms = 0u;
+}
+
 void Interp_Tick1ms(void)
 {
     if (s_busy == 0u)

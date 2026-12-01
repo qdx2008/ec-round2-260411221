@@ -36,6 +36,9 @@ int Interp_MoveToEx(const int16_t target_deg[INTERP_AXES], uint16_t min_duration
 /** 是否仍在运动中，1 = 运动中 */
 int Interp_IsBusy(void);
 
+/** 中止当前运动（保持当前姿态），用于故障安全态 */
+void Interp_Abort(void);
+
 /**
  * @brief 插补节拍，必须在 1 ms 中断中调用
  *

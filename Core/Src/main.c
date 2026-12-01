@@ -30,6 +30,7 @@
 #include "selfcheck.h"
 #include "sys_status.h"
 #include "homing.h"
+#include "attitude.h"
 #include "bsp_pwm.h"
 #include "servo.h"
 #include "interp.h"
@@ -137,6 +138,9 @@ int main(void)
   Homing_Init();
   Homing_Start();
 
+  /* T4：MPU6050 初始化与静止零偏校准（未接模块时降级运行） */
+  Attitude_Init();
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -152,6 +156,9 @@ int main(void)
     /* T3：回零流程推进 + 状态位同步（bit3 正在运动） */
     Homing_Task();
     SysStatus_SetMoving(Interp_IsBusy());
+
+    /* T4：姿态采样、目标/实测对比、I2C 故障安全态 */
+    Attitude_Task();
 
     /* T3：目标超限被钳位时打印一次（钳位事件计数） */
     static uint32_t last_clamp_count = 0u;
