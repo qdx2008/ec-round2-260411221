@@ -95,3 +95,9 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 
 # 浮点数学库（插补使用 sqrtf / fabsf）
 target_link_libraries(${CMAKE_PROJECT_NAME} m)
+# ---- T0 板级自检 ----
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    bsp/bsp_uart.c
+    bsp/bsp_gpio.c
+    application/selfcheck.c
+)

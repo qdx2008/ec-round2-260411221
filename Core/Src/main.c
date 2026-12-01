@@ -20,10 +20,14 @@
 #include "main.h"
 #include "i2c.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "bsp_uart.h"
+#include "bsp_gpio.h"
+#include "selfcheck.h"
 #include "bsp_pwm.h"
 #include "servo.h"
 #include "interp.h"
@@ -115,7 +119,13 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_TIM3_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+  /* ---------- T0 板级自检 ---------- */
+  SelfCheck_Init();          /* 先记录复位原因，必须在清标志之前 */
+  BSP_GPIO_Init();           /* LED(PC13) / 按键(PB12) */
+  BSP_UART_Init();
+  SelfCheck_PrintBootInfo(); /* 打印工程名/时钟/复位原因 */
   /* 舵机与插补器初始化：上电四轴停在中位 */
   Servo_Init();
   Interp_Init();
@@ -129,6 +139,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    /* T0：LED 1 Hz 闪烁 + 按键翻转 */
+    SelfCheck_Task();
     /* 非阻塞演示：上一个位姿到位后停顿 600 ms，再下发下一个位姿 */
     if ((Interp_IsBusy() == 0) && ((HAL_GetTick() - app_pose_tick) >= APP_DEMO_DWELL_MS))
     {
