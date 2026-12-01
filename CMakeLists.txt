@@ -101,3 +101,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     bsp/bsp_gpio.c
     application/selfcheck.c
 )
+# ---- T3 标定与限位保护 ----
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    application/sys_status.c
+    application/homing.c
+)

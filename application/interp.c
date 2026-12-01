@@ -72,7 +72,7 @@ void Interp_Init(void)
     s_busy        = 0u;
 }
 
-int Interp_MoveTo(const int16_t target_deg[INTERP_AXES])
+int Interp_MoveToEx(const int16_t target_deg[INTERP_AXES], uint16_t min_duration_ms)
 {
     int16_t clamped[INTERP_AXES];
     float   need_ms = 0.0f;
@@ -110,6 +110,12 @@ int Interp_MoveTo(const int16_t target_deg[INTERP_AXES])
         need_ms = 2.0f;
     }
 
+    /* 调用者指定的最小时长优先（回零等慢速场合） */
+    if ((float)min_duration_ms > need_ms)
+    {
+        need_ms = (float)min_duration_ms;
+    }
+
     /* 第二步：记录起点与位移，四轴共用同一时长 */
     for (int i = 0; i < INTERP_AXES; i++)
     {
@@ -122,6 +128,11 @@ int Interp_MoveTo(const int16_t target_deg[INTERP_AXES])
     s_busy        = 1u;
 
     return 0;
+}
+
+int Interp_MoveTo(const int16_t target_deg[INTERP_AXES])
+{
+    return Interp_MoveToEx(target_deg, 0u);
 }
 
 int Interp_IsBusy(void)

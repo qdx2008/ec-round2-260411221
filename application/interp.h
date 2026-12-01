@@ -27,6 +27,12 @@ void Interp_Init(void);
  */
 int Interp_MoveTo(const int16_t target_deg[INTERP_AXES]);
 
+/**
+ * @brief 同 Interp_MoveTo，但可指定最小运动时长
+ * @param min_duration_ms 最小时长（毫秒）；回零等需要慢速的场合使用
+ */
+int Interp_MoveToEx(const int16_t target_deg[INTERP_AXES], uint16_t min_duration_ms);
+
 /** 是否仍在运动中，1 = 运动中 */
 int Interp_IsBusy(void);
 

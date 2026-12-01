@@ -5,6 +5,7 @@
 #include "servo.h"
 #include "servo_config.h"
 #include "bsp_pwm.h"
+#include "sys_status.h"
 
 /* 每个关节的标定参数 */
 typedef struct
@@ -97,7 +98,15 @@ void Servo_SetAngle(servo_axis_t axis, int16_t deg)
         return;
     }
 
-    s_angle[axis] = Servo_ClampAngle(axis, deg);
+    const int16_t clamped = Servo_ClampAngle(axis, deg);
+
+    /* T3：目标越限时记录一次钳位事件（协议保留位不上报，见设计说明） */
+    if (clamped != deg)
+    {
+        SysStatus_NoteLimitClamp();
+    }
+
+    s_angle[axis] = clamped;
     BSP_PWM_SetPulseUs((bsp_pwm_ch_t)axis, angle_to_pulse_us(axis, s_angle[axis]));
 }
 

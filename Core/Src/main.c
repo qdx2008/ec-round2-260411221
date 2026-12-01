@@ -28,6 +28,8 @@
 #include "bsp_uart.h"
 #include "bsp_gpio.h"
 #include "selfcheck.h"
+#include "sys_status.h"
+#include "homing.h"
 #include "bsp_pwm.h"
 #include "servo.h"
 #include "interp.h"
@@ -127,8 +129,13 @@ int main(void)
   BSP_UART_Init();
   SelfCheck_PrintBootInfo(); /* 打印工程名/时钟/复位原因 */
   /* 舵机与插补器初始化：上电四轴停在中位 */
+  SysStatus_Init();
   Servo_Init();
   Interp_Init();
+
+  /* T3：上电自动回零（慢速，约 1500 ms） */
+  Homing_Init();
+  Homing_Start();
 
   /* USER CODE END 2 */
 
@@ -141,8 +148,23 @@ int main(void)
     /* USER CODE BEGIN 3 */
     /* T0：LED 1 Hz 闪烁 + 按键翻转 */
     SelfCheck_Task();
-    /* 非阻塞演示：上一个位姿到位后停顿 600 ms，再下发下一个位姿 */
-    if ((Interp_IsBusy() == 0) && ((HAL_GetTick() - app_pose_tick) >= APP_DEMO_DWELL_MS))
+
+    /* T3：回零流程推进 + 状态位同步（bit3 正在运动） */
+    Homing_Task();
+    SysStatus_SetMoving(Interp_IsBusy());
+
+    /* T3：目标超限被钳位时打印一次（钳位事件计数） */
+    static uint32_t last_clamp_count = 0u;
+    if (SysStatus_GetLimitClampCount() != last_clamp_count)
+    {
+        last_clamp_count = SysStatus_GetLimitClampCount();
+        BSP_LOG("[LIMIT] 目标超限，已钳位（累计 %lu 次）\r\n",
+                (unsigned long)last_clamp_count);
+    }
+
+    /* 非阻塞演示：回零完成后才开始；上一个位姿到位后停顿 600 ms */
+    if ((Homing_IsHomed() != 0) && (Interp_IsBusy() == 0) &&
+        ((HAL_GetTick() - app_pose_tick) >= APP_DEMO_DWELL_MS))
     {
         (void)Interp_MoveTo(app_demo_pose[app_pose_idx]);
         app_pose_idx  = (app_pose_idx + 1u) % APP_DEMO_POSE_NUM;
