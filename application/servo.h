@@ -36,6 +36,9 @@ int16_t Servo_GetAngle(servo_axis_t axis);
 /** 把角度按该轴的软限位钳位后返回，不改变输出 */
 int16_t Servo_ClampAngle(servo_axis_t axis, int16_t deg);
 
+/** 取该轴的实际零位角度（全局零位 + 该轴偏移，已做软限位钳位） */
+int16_t Servo_GetZeroAngle(servo_axis_t axis);
+
 /** 四个关节回到零位 */
 void Servo_SetAllToZero(void);
 

@@ -15,21 +15,26 @@
 #include "bsp_pwm.h"
 #include "sys_status.h"
 
-/* 每个关节的标定参数：软限位上下界 + 方向 */
+/* 每个关节的标定参数：软限位上下界 + 方向 + 零位偏移 */
 typedef struct
 {
     int16_t limit_min;   /*!< 软限位下限（度） */
     int16_t limit_max;   /*!< 软限位上限（度） */
     int8_t  dir;         /*!< +1 正装，-1 反装 */
+    int8_t  zero_offset; /*!< 零位偏移（度），最终零位 = SERVO_ZERO_DEG + 偏移 */
 } servo_cfg_t;
 
 /* 参数表顺序必须与 servo_axis_t / bsp_pwm_ch_t 一致 */
 static const servo_cfg_t s_cfg[SERVO_AXIS_NUM] =
 {
-    { SERVO_LIMIT_BASE_MIN,     SERVO_LIMIT_BASE_MAX,     SERVO_DIR_BASE     },
-    { SERVO_LIMIT_SHOULDER_MIN, SERVO_LIMIT_SHOULDER_MAX, SERVO_DIR_SHOULDER },
-    { SERVO_LIMIT_ELBOW_MIN,    SERVO_LIMIT_ELBOW_MAX,    SERVO_DIR_ELBOW    },
-    { SERVO_LIMIT_GRIPPER_MIN,  SERVO_LIMIT_GRIPPER_MAX,  SERVO_DIR_GRIPPER  }
+    { SERVO_LIMIT_BASE_MIN,     SERVO_LIMIT_BASE_MAX,     SERVO_DIR_BASE,
+      SERVO_ZERO_OFFSET_BASE     },
+    { SERVO_LIMIT_SHOULDER_MIN, SERVO_LIMIT_SHOULDER_MAX, SERVO_DIR_SHOULDER,
+      SERVO_ZERO_OFFSET_SHOULDER },
+    { SERVO_LIMIT_ELBOW_MIN,    SERVO_LIMIT_ELBOW_MAX,    SERVO_DIR_ELBOW,
+      SERVO_ZERO_OFFSET_ELBOW    },
+    { SERVO_LIMIT_GRIPPER_MIN,  SERVO_LIMIT_GRIPPER_MAX,  SERVO_DIR_GRIPPER,
+      SERVO_ZERO_OFFSET_GRIPPER  }
 };
 
 /* 各关节当前角度（度）。对外通过 Servo_GetAngle() 只读，
@@ -110,9 +115,25 @@ void Servo_Init(void)
 
     for (uint32_t i = 0; i < (uint32_t)SERVO_AXIS_NUM; i++)
     {
-        s_angle[i] = (int16_t)SERVO_ZERO_DEG;
+        s_angle[i] = Servo_GetZeroAngle((servo_axis_t)i);
         BSP_PWM_SetPulseUs((bsp_pwm_ch_t)i, angle_to_pulse_us((servo_axis_t)i, s_angle[i]));
     }
+}
+
+/**
+ * @brief 取某轴的实际零位（全局零位 + 该轴偏移，并做软限位钳位）
+ *
+ * 各轴机械装配角度不同，用偏移量把"代码零位"对到"机械安全姿势"，
+ * 这样回零时不会撞到结构。
+ */
+int16_t Servo_GetZeroAngle(servo_axis_t axis)
+{
+    if (axis >= SERVO_AXIS_NUM)
+    {
+        return (int16_t)SERVO_ZERO_DEG;
+    }
+
+    return Servo_ClampAngle(axis, (int16_t)((int16_t)SERVO_ZERO_DEG + s_cfg[axis].zero_offset));
 }
 
 /**
@@ -186,6 +207,6 @@ void Servo_SetAllToZero(void)
 {
     for (uint32_t i = 0; i < (uint32_t)SERVO_AXIS_NUM; i++)
     {
-        Servo_SetAngle((servo_axis_t)i, (int16_t)SERVO_ZERO_DEG);
+        Servo_SetAngle((servo_axis_t)i, Servo_GetZeroAngle((servo_axis_t)i));
     }
 }

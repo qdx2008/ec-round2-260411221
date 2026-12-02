@@ -33,11 +33,21 @@
 #define SERVO_ANGLE_MAX_DEG     (180)
 
 /*
- * 机械零位 / 上电回零目标角度。
- * 上电后 Homing_Start() 会让四轴以慢速回到这个角度，
- * 保证每次重启后姿态一致（任务书 T3：断电重启零位复现偏差 ≤ 1°）。
+ * 机械零位 / 上电回零目标角度（全局默认值）。
+ * 各轴还可以在此基础上加偏移，见下面的 SERVO_ZERO_OFFSET_*。
  */
 #define SERVO_ZERO_DEG          (90)
+
+/*
+ * 每轴零位偏移（度）：最终零位 = SERVO_ZERO_DEG + 偏移。
+ *
+ * 实测标定（2026-12-02）：肩关节转到 90° 时大小臂干涉、舵机堵转，
+ * 因此肩的零位抬高 8°，即 98° 作为机械中位，避开干涉点。
+ */
+#define SERVO_ZERO_OFFSET_BASE      (0)
+#define SERVO_ZERO_OFFSET_SHOULDER  (-55)   /* 90 - 55 = 35°，落在 0~70 区间中点 */
+#define SERVO_ZERO_OFFSET_ELBOW     (0)
+#define SERVO_ZERO_OFFSET_GRIPPER   (0)
 
 /* ============ 二、每轴方向与软限位 ============ */
 /*
@@ -46,7 +56,7 @@
  * （ang = 180 - ang），不必改接线或改公式。
  */
 #define SERVO_DIR_BASE          (+1)
-#define SERVO_DIR_SHOULDER      (+1)
+#define SERVO_DIR_SHOULDER      (+1)   /* 实测后改回正向 */
 #define SERVO_DIR_ELBOW         (+1)
 #define SERVO_DIR_GRIPPER       (+1)
 
@@ -64,8 +74,8 @@
 #define SERVO_LIMIT_BASE_MIN    (10)
 #define SERVO_LIMIT_BASE_MAX    (170)
 
-#define SERVO_LIMIT_SHOULDER_MIN (50)
-#define SERVO_LIMIT_SHOULDER_MAX (170)
+#define SERVO_LIMIT_SHOULDER_MIN (0)
+#define SERVO_LIMIT_SHOULDER_MAX (180)
 
 #define SERVO_LIMIT_ELBOW_MIN   (10)
 #define SERVO_LIMIT_ELBOW_MAX   (170)
@@ -85,8 +95,8 @@
  * 这两个数直接决定插补总时长：调大 = 动作更快，但更容易丢步、啸叫、
  * 甚至因电流冲击导致主控复位。调参时建议每次只动一个，观察实测效果。
  */
-#define SERVO_VMAX_DEG_PER_S    (120.0f)
-#define SERVO_AMAX_DEG_PER_S2   (600.0f)
+#define SERVO_VMAX_DEG_PER_S    (60.0f)
+#define SERVO_AMAX_DEG_PER_S2   (200.0f)
 
 /* ============ 四、控制节拍 ============ */
 /*

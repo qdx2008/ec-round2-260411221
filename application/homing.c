@@ -15,14 +15,6 @@
 static uint8_t s_running;
 static uint8_t s_homed;
 
-static const int16_t s_home_pose[INTERP_AXES] =
-{
-    (int16_t)SERVO_ZERO_DEG,
-    (int16_t)SERVO_ZERO_DEG,
-    (int16_t)SERVO_ZERO_DEG,
-    (int16_t)SERVO_ZERO_DEG
-};
-
 void Homing_Init(void)
 {
     s_running = 0u;
@@ -31,7 +23,15 @@ void Homing_Init(void)
 
 void Homing_Start(void)
 {
-    if (Interp_MoveToEx(s_home_pose, HOMING_MIN_DURATION_MS) != 0)
+    /* 目标按每轴的实际零位构造（含各轴偏移），避免回到干涉角度 */
+    int16_t home_pose[INTERP_AXES];
+
+    for (int i = 0; i < INTERP_AXES; i++)
+    {
+        home_pose[i] = Servo_GetZeroAngle((servo_axis_t)i);
+    }
+
+    if (Interp_MoveToEx(home_pose, HOMING_MIN_DURATION_MS) != 0)
     {
         BSP_LOG("[HOME] 回零指令被拒绝\r\n");
         return;
@@ -40,8 +40,9 @@ void Homing_Start(void)
     s_running = 1u;
     SysStatus_SetHoming(1);
 
-    BSP_LOG("[HOME] 开始回零，目标 %d deg（约 %u ms）\r\n",
-            (int)SERVO_ZERO_DEG, (unsigned)HOMING_MIN_DURATION_MS);
+    BSP_LOG("[HOME] 开始回零，目标 %d/%d/%d/%d deg（约 %u ms）\r\n",
+            (int)home_pose[0], (int)home_pose[1], (int)home_pose[2], (int)home_pose[3],
+            (unsigned)HOMING_MIN_DURATION_MS);
 }
 
 void Homing_Task(void)

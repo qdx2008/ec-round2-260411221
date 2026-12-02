@@ -14,6 +14,12 @@ void BSP_UART_Init(void);
 void BSP_UART_Write(const char *data, uint32_t len);
 
 /**
+ * @brief 非阻塞读取一个字节（轮询，不等待）
+ * @return 1 = 读到；0 = 当前无数据
+ */
+int BSP_UART_ReadByte(uint8_t *out);
+
+/**
  * @brief 格式化打印（等价于 printf，输出到 USART1）
  *
  * 不使用 printf 重定向，避免与 newlib 的 _write 冲突；

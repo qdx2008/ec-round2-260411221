@@ -31,6 +31,8 @@
 #include "sys_status.h"
 #include "homing.h"
 #include "attitude.h"
+#include "link.h"
+#include "frame.h"
 #include "bsp_pwm.h"
 #include "servo.h"
 #include "interp.h"
@@ -65,34 +67,60 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/*
+ * 链路层传输层：目前走 USART1（可用 CH340 做协议联调）。
+ * 正式 T5a 走 USB CDC 时，把这里换成 BSP_USB_CDC_Send 即可，协议层不用改。
+ */
+static void link_send_uart(const uint8_t *data, uint32_t len)
+{
+    BSP_UART_Write((const char *)data, len);
+}
+
+/* ================= 肩关节扫掠标定开关 =================
+ * APP_CALIB_MODE = 1：标定模式（只有肩关节慢速扫掠，串口打印角度）
+ * APP_CALIB_MODE = 0：正常演示模式
+ */
+#define APP_CALIB_MODE   (1)
+#define APP_CALIB_STEP   (10)     /* 每次转多少度 */
+#define APP_CALIB_MS     (1500u)  /* 每步间隔 */
+
+#if !APP_CALIB_MODE
 /* ================= 演示动作序列（任务书 T2 多轴联动） =================
  * 每个位姿是四轴目标角度：底座 / 肩 / 肘 / 夹爪
  * 四轴由插补器统一规划，同起同停；角度超软限位会被自动钳位。
  */
 /*
  * 演示位姿：底座 / 肩 / 肘 / 夹爪
- * 肩关节最小值取 55°，避开 30° 附近的机械干涉区（实测标定结果）
+ * 肩关节活动范围 0~70°（实测标定），中位 35°，演示时在 25~55° 之间摆动。
  */
 static const int16_t app_demo_pose[][4] =
 {
-    {  90,  90,  90,  90 },   /* 归位      */
-    {  90,  60, 120,  30 },   /* 预备      */
-    { 120,  70,  60,  60 },   /* 伸向目标  */
-    { 120,  70,  60,  20 },   /* 闭合夹爪  */
-    { 120,  55, 100,  20 },   /* 抬起      */
-    {  45,  55, 100,  20 },   /* 转向      */
-    {  45,  65,  60,  60 },   /* 移到位    */
-    {  45,  65,  60,  90 },   /* 张开夹爪  */
-    {  90,  90,  90,  90 }    /* 归位      */
+    {  90,  35,  90,  90 },   /* 归位（肩中位 35°）*/
+    {  90,  25, 110,  40 },   /* 预备              */
+    { 100,  55,  70,  60 },   /* 伸向目标          */
+    { 100,  55,  70,  30 },   /* 闭合夹爪          */
+    { 100,  45, 100,  30 },   /* 抬起              */
+    {  60,  30, 100,  30 },   /* 转向              */
+    {  60,  30,  70,  60 },   /* 移到位            */
+    {  60,  25,  70,  85 },   /* 张开夹爪          */
+    {  90,  35,  90,  90 }    /* 归位              */
 };
 
 #define APP_DEMO_POSE_NUM   (sizeof(app_demo_pose) / sizeof(app_demo_pose[0]))
 #define APP_DEMO_DWELL_MS   (600u)
+#endif /* !APP_CALIB_MODE */
 
+/* ================= 标定模式状态 ================= */
+static int16_t  app_calib_deg  = 0;
+static int16_t  app_calib_dir  = 1;
+static uint32_t app_calib_tick = 0u;
+
+#if !APP_CALIB_MODE
 /* ================= 演示流程状态（非阻塞） ================= */
 static uint32_t app_pose_idx  = 0u;
 static uint32_t app_pose_tick = 0u;
 static uint8_t  app_demo_run  = 0u;   /* 0 = 待机（回零后不动），1 = 演示中 */
+#endif
 
 /* USER CODE END 0 */
 
@@ -146,6 +174,9 @@ int main(void)
   /* T4：MPU6050 初始化与静止零偏校准（未接模块时降级运行） */
   Attitude_Init();
 
+  /* T5a：上位机链路层初始化（传输层暂用 USART1） */
+  Link_Init(link_send_uart);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -165,6 +196,54 @@ int main(void)
     /* T4：姿态采样、目标/实测对比、I2C 故障安全态 */
     Attitude_Task();
 
+    /* T5a：串口接收上位机帧（逐字节喂给解析器），再驱动链路层上报 */
+    {
+        uint8_t rx = 0u;
+        while (BSP_UART_ReadByte(&rx) != 0)
+        {
+            Frame_ParserPush(rx, Link_OnFrame);
+        }
+    }
+    Link_Task();
+
+    /* T3：目标超限被钳位时打印一次（钳位事件计数） */
+    static uint32_t last_clamp_count = 0u;
+    if (SysStatus_GetLimitClampCount() != last_clamp_count)
+    {
+        last_clamp_count = SysStatus_GetLimitClampCount();
+        BSP_LOG("[LIMIT] 目标超限，已钳位（累计 %lu 次）\r\n",
+                (unsigned long)last_clamp_count);
+    }
+
+#if APP_CALIB_MODE
+    /* ---------------- 标定模式：肩关节慢速扫掠 ---------------- */
+    if ((Homing_IsHomed() != 0) && (Interp_IsBusy() == 0) &&
+        ((HAL_GetTick() - app_calib_tick) >= APP_CALIB_MS))
+    {
+        int16_t pose[4];
+
+        pose[0] = 90;
+        pose[1] = app_calib_deg;   /* 只有肩关节动 */
+        pose[2] = 90;
+        pose[3] = 90;
+
+        (void)Interp_MoveTo(pose);
+        BSP_LOG("[CAL] 肩 = %d deg\r\n", (int)app_calib_deg);
+        app_calib_tick = HAL_GetTick();
+
+        app_calib_deg = (int16_t)(app_calib_deg + (APP_CALIB_STEP * app_calib_dir));
+        if (app_calib_deg >= 180)
+        {
+            app_calib_deg = 180;
+            app_calib_dir = -1;
+        }
+        if (app_calib_deg <= 0)
+        {
+            app_calib_deg = 0;
+            app_calib_dir = 1;
+        }
+    }
+#else
     /* 回零完成后延迟 2 秒自动进入演示（不依赖按键） */
     static uint32_t s_demo_start_ms = 0u;
     static uint8_t  s_demo_armed    = 0u;
@@ -185,15 +264,6 @@ int main(void)
         BSP_LOG("[MODE] 自动：开始演示\r\n");
     }
 
-    /* T3：目标超限被钳位时打印一次（钳位事件计数） */
-    static uint32_t last_clamp_count = 0u;
-    if (SysStatus_GetLimitClampCount() != last_clamp_count)
-    {
-        last_clamp_count = SysStatus_GetLimitClampCount();
-        BSP_LOG("[LIMIT] 目标超限，已钳位（累计 %lu 次）\r\n",
-                (unsigned long)last_clamp_count);
-    }
-
     /* 演示：仅在自动模式下推进；上一个位姿到位后停顿 600 ms 再下一个 */
     if ((app_demo_run != 0u) && (Homing_IsHomed() != 0) && (Interp_IsBusy() == 0) &&
         ((HAL_GetTick() - app_pose_tick) >= APP_DEMO_DWELL_MS))
@@ -202,6 +272,7 @@ int main(void)
         app_pose_idx  = (app_pose_idx + 1u) % APP_DEMO_POSE_NUM;
         app_pose_tick = HAL_GetTick();
     }
+#endif
   }
   /* USER CODE END 3 */
 }

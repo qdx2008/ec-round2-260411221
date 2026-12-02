@@ -148,3 +148,14 @@ if(OPENOCD_EXECUTABLE)
 else()
     message(WARNING "未找到 openocd 可执行文件，flash 目标不可用")
 endif()
+# ---- T5a 上位机通讯协议层与链路层 ----
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    protocol/crc8.c
+    protocol/frame.c
+    protocol/messages.c
+    application/link.c
+)
+
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    protocol
+)

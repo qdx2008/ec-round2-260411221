@@ -27,6 +27,22 @@ void BSP_UART_Write(const char *data, uint32_t len)
     (void)HAL_UART_Transmit(&huart1, (const uint8_t *)data, (uint16_t)len, BSP_UART_TIMEOUT_MS);
 }
 
+int BSP_UART_ReadByte(uint8_t *out)
+{
+    if (out == NULL)
+    {
+        return 0;
+    }
+
+    /* 超时 0 = 纯轮询，不阻塞 */
+    if (HAL_UART_Receive(&huart1, out, 1u, 0u) == HAL_OK)
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
 void BSP_LOG(const char *fmt, ...)
 {
     static char buf[BSP_LOG_BUF_SIZE];
