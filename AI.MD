@@ -28,6 +28,8 @@
 
 | 10 | 2026-12-02 | `application/servo_config.h`、`Core/Src/main.c` | 依据实测把肩关节软限位从 10° 收紧到 50°，演示位姿肩角抬到 55~90°，消除垂直位置机械干涉 | 采用 | 编译通过 0 警告；上电后肩关节不再堵转 | `676a573` |
 
+| 11 | 2026-12-02 | `protocol/crc8.*`、`protocol/frame.*`、`protocol/messages.*`、`application/link.*`、`bsp/bsp_uart.*`、`Core/Src/main.c`、`CMakeLists.txt` | T5a 协议层与链路层：CRC8、帧编解码、六种消息、25Hz 上报、1Hz 心跳、3 秒超时；传输层可插拔（当前 USART1，后续换 USB CDC） | 采用 | 编译通过 0 警告，FLASH 28220 B / RAM 2680 B；CRC8 与帧结构对 5 条示例帧验证一致 | `f0a62f5` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
