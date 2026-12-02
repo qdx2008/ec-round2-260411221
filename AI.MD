@@ -26,6 +26,8 @@
 
 | 9 | 2026-12-02 | `Core/Src/main.c`、`application/selfcheck.c`、`application/selfcheck.h` | 演示改为回零后自动开始，去除对按键 PB12 的依赖 | 采用 | 编译通过 0 警告；FLASH 26428 B / RAM 2632 B | `bc9764f` |
 
+| 10 | 2026-12-02 | `application/servo_config.h`、`Core/Src/main.c` | 依据实测把肩关节软限位从 10° 收紧到 50°，演示位姿肩角抬到 55~90°，消除垂直位置机械干涉 | 采用 | 编译通过 0 警告；上电后肩关节不再堵转 | `676a573` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
