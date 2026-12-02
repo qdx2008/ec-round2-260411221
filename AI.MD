@@ -24,6 +24,8 @@
 
 | 8 | 2026-12-01 | `Core/Src/main.c`、`application/selfcheck.c`、`application/selfcheck.h` | 演示改为按键控制的自动/手动模式：上电回零后待机，按键切换演示启停并同步 status bit0 | 采用 | 编译通过 0 警告；FLASH 26272 B / RAM 2624 B | `aab586a` |
 
+| 9 | 2026-12-02 | `Core/Src/main.c`、`application/selfcheck.c`、`application/selfcheck.h` | 演示改为回零后自动开始，去除对按键 PB12 的依赖 | 采用 | 编译通过 0 警告；FLASH 26428 B / RAM 2632 B | `bc9764f` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
