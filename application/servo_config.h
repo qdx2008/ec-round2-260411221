@@ -56,14 +56,15 @@
  * 硬限位是机械结构（撞到就堵转、齿轮打滑）；
  * 软限位是代码里先卡住，在到达机械限位之前就不许再走。
  *
- * 当前是保守示例值（10~170），装好机械臂后必须逐个关节实测再收紧：
- * 例如底座实际只能转 30~150°，就改成 30 / 150，
- * 超出部分由 Servo_ClampAngle() 钳位并记入钳位事件计数。
+ * 实测标定结果（2026-12-02）：
+ *   肩关节收到 30° 附近时大小臂会干涉、舵机堵转发热，
+ *   因此把肩的下限从 10° 收紧到 50°，留 20° 余量。
+ * 其余关节仍为保守示例值，装好机械臂后请逐一实测修改。
  */
 #define SERVO_LIMIT_BASE_MIN    (10)
 #define SERVO_LIMIT_BASE_MAX    (170)
 
-#define SERVO_LIMIT_SHOULDER_MIN (10)
+#define SERVO_LIMIT_SHOULDER_MIN (50)
 #define SERVO_LIMIT_SHOULDER_MAX (170)
 
 #define SERVO_LIMIT_ELBOW_MIN   (10)
