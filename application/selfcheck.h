@@ -18,10 +18,10 @@ void SelfCheck_PrintBootInfo(void);
 
 /**
  * @brief 主循环调用：处理 LED 1 Hz 闪烁与按键翻转
- * @return 1 = 本次调用检测到一次按键"按下"事件；0 = 无
  *
- * 返回值供主循环切换"演示/待机"状态使用，避免重复消费按键事件。
+ * 注意：演示流程已改为回零后自动开始，不再依赖按键；
+ * 按键仍可切换 LED 的闪烁/常亮状态。
  */
-uint8_t SelfCheck_Task(void);
+void SelfCheck_Task(void);
 
 #endif /* SELFCHECK_H */

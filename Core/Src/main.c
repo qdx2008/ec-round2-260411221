@@ -151,8 +151,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* T0：LED 1 Hz 闪烁 + 按键翻转；返回值表示本次是否有按键按下 */
-    const uint8_t key_event = SelfCheck_Task();
+    /* T0：LED 1 Hz 闪烁（按键功能保留但不影响演示流程） */
+    (void)SelfCheck_Task();
 
     /* T3：回零流程推进 + 状态位同步（bit3 正在运动） */
     Homing_Task();
@@ -161,14 +161,24 @@ int main(void)
     /* T4：姿态采样、目标/实测对比、I2C 故障安全态 */
     Attitude_Task();
 
-    /* 按键：在"待机"与"演示"之间切换（对应 T6 的手动/自动状态） */
-    if ((key_event != 0u) && (Homing_IsHomed() != 0))
+    /* 回零完成后延迟 2 秒自动进入演示（不依赖按键） */
+    static uint32_t s_demo_start_ms = 0u;
+    static uint8_t  s_demo_armed    = 0u;
+
+    if ((s_demo_armed == 0u) && (Homing_IsHomed() != 0))
     {
-        app_demo_run  = (app_demo_run == 0u) ? 1u : 0u;
-        app_pose_tick = HAL_GetTick();      /* 切换后重新计时，避免立刻动作 */
-        SysStatus_SetAutoMode((int)app_demo_run);
-        BSP_LOG("[MODE] %s\r\n",
-                (app_demo_run != 0u) ? "自动：开始演示" : "手动：暂停演示");
+        s_demo_armed    = 1u;
+        s_demo_start_ms = HAL_GetTick();
+        BSP_LOG("[MODE] 回零完成，2 秒后自动开始演示\r\n");
+    }
+
+    if ((app_demo_run == 0u) && (s_demo_armed != 0u) &&
+        ((HAL_GetTick() - s_demo_start_ms) >= 2000u))
+    {
+        app_demo_run  = 1u;
+        app_pose_tick = HAL_GetTick();
+        SysStatus_SetAutoMode(1);
+        BSP_LOG("[MODE] 自动：开始演示\r\n");
     }
 
     /* T3：目标超限被钳位时打印一次（钳位事件计数） */
