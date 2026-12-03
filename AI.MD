@@ -32,6 +32,8 @@
 
 | 12 | 2026-12-03 | `application/servo.c`、`application/servo.h`、`application/interp.c`、`bsp/bsp_pwm.c`、`application/servo_config.h`、`Core/Src/main.c` | 0.1 度插补精度、PWM 预装载（ARPE+OCxPE）、演示停顿 600->200ms、按实测收紧各关节限位并降速、插补分频宏 | 采用 | 编译 0 警告；实机验证抖动次数明显减少；TIM3 寄存器读回 50.000Hz | `8a5b9fd` |
 
+| 15 | 2026-12-03 | `application/servo_config.h`、`Core/Src/main.c` | 实机标定：底座方向取反（-1）、夹爪范围改为 120~140（零位 130），演示位姿同步更新 | 采用 | 实机确认四轴动作方向与结构一致；编译 0 警告 | `5ac7a70` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
