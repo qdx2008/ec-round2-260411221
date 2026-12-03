@@ -47,7 +47,7 @@
 #define SERVO_ZERO_OFFSET_BASE      (0)
 #define SERVO_ZERO_OFFSET_SHOULDER  (-55)   /* 90 - 55 = 35°，落在 0~70 区间中点 */
 #define SERVO_ZERO_OFFSET_ELBOW     (0)
-#define SERVO_ZERO_OFFSET_GRIPPER   (-20)
+#define SERVO_ZERO_OFFSET_GRIPPER   (+40)
 
 /* ============ 二、每轴方向与软限位 ============ */
 /*
@@ -55,7 +55,7 @@
  * 舵机装到机械臂上时正装/反装是随机的，用方向系数做镜像
  * （ang = 180 - ang），不必改接线或改公式。
  */
-#define SERVO_DIR_BASE          (+1)
+#define SERVO_DIR_BASE          (-1)   /* 实测反向 */
 #define SERVO_DIR_SHOULDER      (+1)   /* 实测后改回正向 */
 #define SERVO_DIR_ELBOW         (+1)
 #define SERVO_DIR_GRIPPER       (+1)
@@ -81,8 +81,8 @@
 #define SERVO_LIMIT_ELBOW_MAX   (120)
 
 /* 夹爪行程通常更短，且两端都可能顶到结构，限位收紧一些 */
-#define SERVO_LIMIT_GRIPPER_MIN (40)
-#define SERVO_LIMIT_GRIPPER_MAX (100)
+#define SERVO_LIMIT_GRIPPER_MIN (120)
+#define SERVO_LIMIT_GRIPPER_MAX (140)
 
 /* ============ 三、插补运动学限制 ============ */
 /*
