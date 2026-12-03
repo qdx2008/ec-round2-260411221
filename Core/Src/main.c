@@ -95,17 +95,15 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
  */
 static const int16_t app_demo_pose[][4] =
 {
-    {  90,  35,  90,  70 },   /* 归位                    */
-    {  90,  45, 105,  55 },   /* 肩肘小动                */
-    { 100,  45, 105,  55 },   /* 底座右转                */
-    { 100,  30,  75,  55 },   /* 肩肘回收                */
-    {  80,  30,  75,  85 },   /* 底座左转 + 夹爪张开     */
-    {  80,  35,  90,  70 },   /* 回中                    */
-    {  90,  35,  90,  70 }    /* 归位                    */
+    {  90,  35,  90,  70 },   /* 中位                  */
+    { 130,  35,  90,  70 },   /* 只动底座              */
+    { 130,  35,  90,  95 },   /* 只动夹爪              */
+    { 130,  45,  75,  95 },   /* 只动肩和肘            */
+    {  90,  35,  90,  70 }    /* 回中位                */
 };
 
 #define APP_DEMO_POSE_NUM   (sizeof(app_demo_pose) / sizeof(app_demo_pose[0]))
-#define APP_DEMO_DWELL_MS   (200u)
+#define APP_DEMO_DWELL_MS   (2000u)
 #endif /* !APP_CALIB_MODE */
 
 #if APP_CALIB_MODE

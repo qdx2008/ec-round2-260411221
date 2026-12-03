@@ -71,8 +71,8 @@
  *   因此把肩的下限从 10° 收紧到 50°，留 20° 余量。
  * 其余关节仍为保守示例值，装好机械臂后请逐一实测修改。
  */
-#define SERVO_LIMIT_BASE_MIN    (70)
-#define SERVO_LIMIT_BASE_MAX    (110)
+#define SERVO_LIMIT_BASE_MIN    (30)
+#define SERVO_LIMIT_BASE_MAX    (150)
 
 #define SERVO_LIMIT_SHOULDER_MIN (0)
 #define SERVO_LIMIT_SHOULDER_MAX (70)
@@ -95,8 +95,8 @@
  * 这两个数直接决定插补总时长：调大 = 动作更快，但更容易丢步、啸叫、
  * 甚至因电流冲击导致主控复位。调参时建议每次只动一个，观察实测效果。
  */
-#define SERVO_VMAX_DEG_PER_S    (40.0f)
-#define SERVO_AMAX_DEG_PER_S2   (120.0f)
+#define SERVO_VMAX_DEG_PER_S    (60.0f)
+#define SERVO_AMAX_DEG_PER_S2   (200.0f)
 
 /* ============ 四、控制节拍 ============ */
 /*
