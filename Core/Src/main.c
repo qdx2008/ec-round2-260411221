@@ -80,7 +80,7 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
  * APP_CALIB_MODE = 1：标定模式（只有肩关节慢速扫掠，串口打印角度）
  * APP_CALIB_MODE = 0：正常演示模式
  */
-#define APP_CALIB_MODE   (1)
+#define APP_CALIB_MODE   (0)
 #define APP_CALIB_STEP   (10)     /* 每次转多少度 */
 #define APP_CALIB_MS     (1500u)  /* 每步间隔 */
 
@@ -95,25 +95,25 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
  */
 static const int16_t app_demo_pose[][4] =
 {
-    {  90,  35,  90,  90 },   /* 归位（肩中位 35°）*/
-    {  90,  25, 110,  40 },   /* 预备              */
-    { 100,  55,  70,  60 },   /* 伸向目标          */
-    { 100,  55,  70,  30 },   /* 闭合夹爪          */
-    { 100,  45, 100,  30 },   /* 抬起              */
-    {  60,  30, 100,  30 },   /* 转向              */
-    {  60,  30,  70,  60 },   /* 移到位            */
-    {  60,  25,  70,  85 },   /* 张开夹爪          */
-    {  90,  35,  90,  90 }    /* 归位              */
+    {  90,  35,  90,  70 },   /* 归位                    */
+    {  90,  45, 105,  55 },   /* 肩肘小动                */
+    { 100,  45, 105,  55 },   /* 底座右转                */
+    { 100,  30,  75,  55 },   /* 肩肘回收                */
+    {  80,  30,  75,  85 },   /* 底座左转 + 夹爪张开     */
+    {  80,  35,  90,  70 },   /* 回中                    */
+    {  90,  35,  90,  70 }    /* 归位                    */
 };
 
 #define APP_DEMO_POSE_NUM   (sizeof(app_demo_pose) / sizeof(app_demo_pose[0]))
-#define APP_DEMO_DWELL_MS   (600u)
+#define APP_DEMO_DWELL_MS   (200u)
 #endif /* !APP_CALIB_MODE */
 
+#if APP_CALIB_MODE
 /* ================= 标定模式状态 ================= */
 static int16_t  app_calib_deg  = 0;
 static int16_t  app_calib_dir  = 1;
 static uint32_t app_calib_tick = 0u;
+#endif
 
 #if !APP_CALIB_MODE
 /* ================= 演示流程状态（非阻塞） ================= */
@@ -195,6 +195,9 @@ int main(void)
 
     /* T4：姿态采样、目标/实测对比、I2C 故障安全态 */
     Attitude_Task();
+
+    /* 待机卸力：2 秒无动作就关闭 PWM，避免舵机长时间受力发热 */
+    BSP_PWM_IdleTask();
 
     /* T5a：串口接收上位机帧（逐字节喂给解析器），再驱动链路层上报 */
     {

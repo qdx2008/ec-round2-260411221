@@ -2,8 +2,7 @@
  * @file    servo.h
  * @brief   舵机角度控制（角度 -> 脉宽 -> 硬件）
  *
- * 对应任务书 2.3 建议结构中的 application/ 层：
- * 负责角度语义、方向、软限位，向下调用 bsp_pwm。
+ * 角度内部以 0.1 度为单位存储，插补器使用 Servo_SetAngleDeci() 可获得更平滑的运动。
  */
 #ifndef SERVO_H
 #define SERVO_H
@@ -20,18 +19,23 @@ typedef enum
     SERVO_AXIS_NUM
 } servo_axis_t;
 
-/** 初始化：启动 PWM，并让四个关节停在中位 */
+/** 初始化：记录零位角度（上电不输出 PWM，舵机卸力） */
 void Servo_Init(void);
 
-/**
- * @brief 设置某个关节的目标角度（立即生效，不插补）
- * @param axis 关节
- * @param deg  角度，0~180；超出软限位会被钳位（任务书 T3 要求）
- */
+/** 设置角度（单位：度），自动钳位到软限位 */
 void Servo_SetAngle(servo_axis_t axis, int16_t deg);
 
-/** 读取某个关节当前角度（度） */
+/**
+ * @brief 以 0.1 度精度设置角度（插补器使用）
+ * @param deci_deg 角度 ×10，例如 90.5° 传入 905
+ */
+void Servo_SetAngleDeci(servo_axis_t axis, int16_t deci_deg);
+
+/** 读取当前角度（度，向下取整） */
 int16_t Servo_GetAngle(servo_axis_t axis);
+
+/** 读取当前角度（0.1 度） */
+int16_t Servo_GetAngleDeci(servo_axis_t axis);
 
 /** 把角度按该轴的软限位钳位后返回，不改变输出 */
 int16_t Servo_ClampAngle(servo_axis_t axis, int16_t deg);

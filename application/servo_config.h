@@ -47,7 +47,7 @@
 #define SERVO_ZERO_OFFSET_BASE      (0)
 #define SERVO_ZERO_OFFSET_SHOULDER  (-55)   /* 90 - 55 = 35°，落在 0~70 区间中点 */
 #define SERVO_ZERO_OFFSET_ELBOW     (0)
-#define SERVO_ZERO_OFFSET_GRIPPER   (0)
+#define SERVO_ZERO_OFFSET_GRIPPER   (-20)
 
 /* ============ 二、每轴方向与软限位 ============ */
 /*
@@ -71,18 +71,18 @@
  *   因此把肩的下限从 10° 收紧到 50°，留 20° 余量。
  * 其余关节仍为保守示例值，装好机械臂后请逐一实测修改。
  */
-#define SERVO_LIMIT_BASE_MIN    (10)
-#define SERVO_LIMIT_BASE_MAX    (170)
+#define SERVO_LIMIT_BASE_MIN    (70)
+#define SERVO_LIMIT_BASE_MAX    (110)
 
 #define SERVO_LIMIT_SHOULDER_MIN (0)
-#define SERVO_LIMIT_SHOULDER_MAX (180)
+#define SERVO_LIMIT_SHOULDER_MAX (70)
 
-#define SERVO_LIMIT_ELBOW_MIN   (10)
-#define SERVO_LIMIT_ELBOW_MAX   (170)
+#define SERVO_LIMIT_ELBOW_MIN   (60)
+#define SERVO_LIMIT_ELBOW_MAX   (120)
 
 /* 夹爪行程通常更短，且两端都可能顶到结构，限位收紧一些 */
-#define SERVO_LIMIT_GRIPPER_MIN (20)
-#define SERVO_LIMIT_GRIPPER_MAX (120)
+#define SERVO_LIMIT_GRIPPER_MIN (40)
+#define SERVO_LIMIT_GRIPPER_MAX (100)
 
 /* ============ 三、插补运动学限制 ============ */
 /*
@@ -95,8 +95,8 @@
  * 这两个数直接决定插补总时长：调大 = 动作更快，但更容易丢步、啸叫、
  * 甚至因电流冲击导致主控复位。调参时建议每次只动一个，观察实测效果。
  */
-#define SERVO_VMAX_DEG_PER_S    (60.0f)
-#define SERVO_AMAX_DEG_PER_S2   (200.0f)
+#define SERVO_VMAX_DEG_PER_S    (40.0f)
+#define SERVO_AMAX_DEG_PER_S2   (120.0f)
 
 /* ============ 四、控制节拍 ============ */
 /*

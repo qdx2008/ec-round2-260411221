@@ -23,6 +23,18 @@ typedef enum
 /** 启动四路 PWM 输出（上电后调用一次） */
 void BSP_PWM_Init(void);
 
+/**
+ * @brief 待机卸力任务：超过 2 秒没有更新脉宽就关闭 PWM 输出
+ *
+ * 目的：舵机长时间保持位置会持续受力、发响、发热；
+ * 空闲时关闭输出可让舵机卸力（代价是机械臂会因重力下沉）。
+ * 主循环周期调用即可。
+ */
+void BSP_PWM_IdleTask(void);
+
+/** 当前 PWM 输出是否使能 */
+int BSP_PWM_IsEnabled(void);
+
 /** 设置指定通道的高电平脉宽，单位微秒 */
 void BSP_PWM_SetPulseUs(bsp_pwm_ch_t ch, uint16_t pulse_us);
 
