@@ -28,7 +28,7 @@
  *   1 = 1000 Hz（默认，运动最平滑）
  *   5 =  200 Hz（任务书最低要求，用于对比抖动来源）
  */
-#define INTERP_DIV_MS        (5u)
+#define INTERP_DIV_MS        (20u)
 
 static int16_t  s_start[INTERP_AXES];      /*!< 起点角度（0.1 度） */
 static float    s_delta[INTERP_AXES];      /*!< 位移（0.1 度） */
