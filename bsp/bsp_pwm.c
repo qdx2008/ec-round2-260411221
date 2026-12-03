@@ -11,7 +11,7 @@
  * 若后续修改 PSC/ARR，这里必须同步改（换算系数集中在 BSP_PWM_1US_IN_COUNTS）。
  */
 #define BSP_PWM_1US_IN_COUNTS   (1u)
-#define BSP_PWM_IDLE_MS         (500u)   /* 空闲多久后卸力 */
+#define BSP_PWM_IDLE_MS         (60000u)   /* 空闲多久后卸力 */
 
 static const uint32_t s_channel[BSP_PWM_NUM] =
 {

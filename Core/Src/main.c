@@ -81,6 +81,8 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
  * APP_CALIB_MODE = 0：正常演示模式
  */
 #define APP_CALIB_MODE   (0)
+/* 1 = 演示用直接赋值（与验证过的简单代码一致）；0 = 用插补 */
+#define APP_DEMO_STEP_MODE  (1)
 #define APP_CALIB_STEP   (10)     /* 每次转多少度 */
 #define APP_CALIB_MS     (1500u)  /* 每步间隔 */
 
@@ -103,7 +105,7 @@ static const int16_t app_demo_pose[][4] =
 };
 
 #define APP_DEMO_POSE_NUM   (sizeof(app_demo_pose) / sizeof(app_demo_pose[0]))
-#define APP_DEMO_DWELL_MS   (2000u)
+#define APP_DEMO_DWELL_MS   (800u)
 #endif /* !APP_CALIB_MODE */
 
 #if APP_CALIB_MODE
@@ -269,7 +271,15 @@ int main(void)
     if ((app_demo_run != 0u) && (Homing_IsHomed() != 0) && (Interp_IsBusy() == 0) &&
         ((HAL_GetTick() - app_pose_tick) >= APP_DEMO_DWELL_MS))
     {
+#if APP_DEMO_STEP_MODE
+        /* 步进模式：四轴同时直接赋值，然后等待（与已验证的简单控制方式一致） */
+        for (int i = 0; i < 4; i++)
+        {
+            Servo_SetAngle((servo_axis_t)i, app_demo_pose[app_pose_idx][i]);
+        }
+#else
         (void)Interp_MoveTo(app_demo_pose[app_pose_idx]);
+#endif
         app_pose_idx  = (app_pose_idx + 1u) % APP_DEMO_POSE_NUM;
         app_pose_tick = HAL_GetTick();
     }
