@@ -30,6 +30,8 @@
 
 | 11 | 2026-12-02 | `protocol/crc8.*`、`protocol/frame.*`、`protocol/messages.*`、`application/link.*`、`bsp/bsp_uart.*`、`Core/Src/main.c`、`CMakeLists.txt` | T5a 协议层与链路层：CRC8、帧编解码、六种消息、25Hz 上报、1Hz 心跳、3 秒超时；传输层可插拔（当前 USART1，后续换 USB CDC） | 采用 | 编译通过 0 警告，FLASH 28220 B / RAM 2680 B；CRC8 与帧结构对 5 条示例帧验证一致 | `f0a62f5` |
 
+| 12 | 2026-12-03 | `application/servo.c`、`application/servo.h`、`application/interp.c`、`bsp/bsp_pwm.c`、`application/servo_config.h`、`Core/Src/main.c` | 0.1 度插补精度、PWM 预装载（ARPE+OCxPE）、演示停顿 600->200ms、按实测收紧各关节限位并降速、插补分频宏 | 采用 | 编译 0 警告；实机验证抖动次数明显减少；TIM3 寄存器读回 50.000Hz | `8a5b9fd` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
