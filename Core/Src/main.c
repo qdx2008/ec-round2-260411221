@@ -85,6 +85,8 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
 #define APP_DEMO_STEP_MODE  (1)
 #define APP_CALIB_STEP   (10)     /* 每次转多少度 */
 #define APP_CALIB_MS     (1500u)  /* 每步间隔 */
+/* 要标定的轴：0 底座 / 1 肩 / 2 肘 / 3 夹爪 */
+#define APP_CALIB_AXIS   (1)
 
 #if !APP_CALIB_MODE
 /* ================= 演示动作序列（任务书 T2 多轴联动） =================
@@ -97,11 +99,10 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
  */
 static const int16_t app_demo_pose[][4] =
 {
-    {  90,  35,  90, 130 },   /* 中位                    */
-    { 130,  35,  90, 130 },   /* 底座向后                */
-    { 130,  35,  90, 138 },   /* 夹爪张开                */
-    { 130,  45,  75, 138 },   /* 肩肘动                  */
-    {  90,  35,  90, 126 }    /* 回中，夹爪闭合          */
+    {  90,  55,  90, 135 },   /* 起始：肩 55°             */
+    { 125, 120,  76, 144 },   /* 肩 55 -> 120，其余同时动 */
+    { 125, 120,  76, 132 },   /* 夹爪闭合                 */
+    {  90,  55,  90, 135 }    /* 回到起点                 */
 };
 
 #define APP_DEMO_POSE_NUM   (sizeof(app_demo_pose) / sizeof(app_demo_pose[0]))
@@ -165,6 +166,9 @@ int main(void)
   /* 舵机与插补器初始化：上电四轴停在中位 */
   SysStatus_Init();
   Servo_Init();
+#if APP_CALIB_MODE
+  Servo_SetCalibMode(1);   /* 标定模式：绕过软限位 */
+#endif
   Interp_Init();
 
   /* T3：上电自动回零（慢速，约 1500 ms） */
@@ -226,14 +230,14 @@ int main(void)
         int16_t pose[4];
 
         pose[0] = 90;
-        pose[1] = app_calib_deg;   /* 只有肩关节动 */
+        pose[1] = 35;
         pose[2] = 90;
-        pose[3] = 90;
+        pose[3] = 130;
+        pose[APP_CALIB_AXIS] = app_calib_deg;   /* 只让指定轴动 */
 
         (void)Interp_MoveTo(pose);
-        BSP_LOG("[CAL] 肩 = %d deg\r\n", (int)app_calib_deg);
+        BSP_LOG("[CAL] axis%d = %d deg\r\n", (int)APP_CALIB_AXIS, (int)app_calib_deg);
         app_calib_tick = HAL_GetTick();
-
         app_calib_deg = (int16_t)(app_calib_deg + (APP_CALIB_STEP * app_calib_dir));
         if (app_calib_deg >= 180)
         {

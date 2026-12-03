@@ -11,6 +11,7 @@
 #include "bsp_uart.h"
 
 #include "main.h"
+#include "i2c.h"
 
 #define ATT_SAMPLE_PERIOD_MS   (10u)     /* 采样周期 10 ms = 100 Hz */
 #define ATT_FAULT_TIMEOUT_MS   (1000u)   /* 连续 1 s 无有效数据 -> 安全态（任务书要求） */
@@ -68,6 +69,28 @@ void Attitude_Init(void)
     else
     {
         BSP_LOG("[T4] 未检测到 MPU6050（SDA/SCL 未接或器件未供电），T4 降级运行\r\n");
+        /* 扫描 I2C1 总线，把能应答的地址打印出来，便于排查接线 */
+        {
+            uint8_t found = 0u;
+            BSP_LOG("[T4] 扫描 I2C1 总线（0x08~0x77）...\r\n");
+            for (uint16_t a = 0x08u; a <= 0x77u; a++)
+            {
+                if (HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(a << 1), 1u, 5u) == HAL_OK)
+                {
+                    BSP_LOG("[T4]   发现器件地址 0x%02X\r\n", (unsigned)a);
+                    found++;
+                }
+            }
+            if (found == 0u)
+            {
+                BSP_LOG("[T4]   总线上没有任何器件应答：检查 VCC/GND/SCL(PB6)/SDA(PB7)\r\n");
+            }
+            else
+            {
+                BSP_LOG("[T4]   共发现 %u 个器件（MPU6050 正常为 0x68 或 0x69）\r\n",
+                        (unsigned)found);
+            }
+        }
     }
 }
 

@@ -74,15 +74,15 @@
 #define SERVO_LIMIT_BASE_MIN    (30)
 #define SERVO_LIMIT_BASE_MAX    (150)
 
-#define SERVO_LIMIT_SHOULDER_MIN (0)
-#define SERVO_LIMIT_SHOULDER_MAX (70)
+#define SERVO_LIMIT_SHOULDER_MIN (8)
+#define SERVO_LIMIT_SHOULDER_MAX (125)
 
-#define SERVO_LIMIT_ELBOW_MIN   (60)
-#define SERVO_LIMIT_ELBOW_MAX   (120)
+#define SERVO_LIMIT_ELBOW_MIN   (70)
+#define SERVO_LIMIT_ELBOW_MAX   (115)
 
 /* 夹爪行程通常更短，且两端都可能顶到结构，限位收紧一些 */
-#define SERVO_LIMIT_GRIPPER_MIN (120)
-#define SERVO_LIMIT_GRIPPER_MAX (140)
+#define SERVO_LIMIT_GRIPPER_MIN (118)
+#define SERVO_LIMIT_GRIPPER_MAX (145)
 
 /* ============ 三、插补运动学限制 ============ */
 /*

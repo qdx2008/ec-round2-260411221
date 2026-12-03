@@ -22,6 +22,9 @@ typedef enum
 /** 初始化：记录零位角度（上电不输出 PWM，舵机卸力） */
 void Servo_Init(void);
 
+/** 标定模式：绕过软限位，用于找出机械安全范围 */
+void Servo_SetCalibMode(int on);
+
 /** 设置角度（单位：度），自动钳位到软限位 */
 void Servo_SetAngle(servo_axis_t axis, int16_t deg);
 

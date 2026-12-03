@@ -31,6 +31,9 @@ static const servo_cfg_t s_cfg[SERVO_AXIS_NUM] =
 /* 各关节当前角度，单位 0.1 度（提高插补平滑度） */
 static int16_t s_angle10[SERVO_AXIS_NUM];
 
+/* 1 = 标定模式：忽略软限位，只在 0~180 度内钳位 */
+static uint8_t s_calib_mode;
+
 static int16_t clamp_i16(int16_t v, int16_t lo, int16_t hi)
 {
     if (v < lo)
@@ -89,6 +92,10 @@ void Servo_Init(void)
 
 int16_t Servo_ClampAngle(servo_axis_t axis, int16_t deg)
 {
+    if (s_calib_mode != 0u)
+    {
+        return clamp_i16(deg, (int16_t)SERVO_ANGLE_MIN_DEG, (int16_t)SERVO_ANGLE_MAX_DEG);
+    }
     if (axis >= SERVO_AXIS_NUM)
     {
         return deg;
@@ -118,9 +125,11 @@ void Servo_SetAngleDeci(servo_axis_t axis, int16_t deci_deg)
         return;
     }
 
-    /* 钳位到软限位（换算成 0.1 度） */
-    const int16_t lo = (int16_t)(s_cfg[axis].limit_min * 10);
-    const int16_t hi = (int16_t)(s_cfg[axis].limit_max * 10);
+    /* 钳位到软限位（换算成 0.1 度）；标定模式下只在 0~180 度内钳位 */
+    const int16_t lo = (s_calib_mode != 0u) ? (int16_t)(SERVO_ANGLE_MIN_DEG * 10)
+                                            : (int16_t)(s_cfg[axis].limit_min * 10);
+    const int16_t hi = (s_calib_mode != 0u) ? (int16_t)(SERVO_ANGLE_MAX_DEG * 10)
+                                            : (int16_t)(s_cfg[axis].limit_max * 10);
     int16_t d = deci_deg;
 
     if (d < lo)
@@ -172,4 +181,9 @@ void Servo_SetAllToZero(void)
     {
         Servo_SetAngle((servo_axis_t)i, Servo_GetZeroAngle((servo_axis_t)i));
     }
+}
+
+void Servo_SetCalibMode(int on)
+{
+    s_calib_mode = (on != 0) ? 1u : 0u;
 }
