@@ -71,7 +71,7 @@
  *   因此把肩的下限从 10° 收紧到 50°，留 20° 余量。
  * 其余关节仍为保守示例值，装好机械臂后请逐一实测修改。
  */
-#define SERVO_LIMIT_BASE_MIN    (30)
+#define SERVO_LIMIT_BASE_MIN    (50)
 #define SERVO_LIMIT_BASE_MAX    (150)
 
 #define SERVO_LIMIT_SHOULDER_MIN (8)

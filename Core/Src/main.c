@@ -31,6 +31,7 @@
 #include "sys_status.h"
 #include "homing.h"
 #include "attitude.h"
+#include "mpu6050.h"
 #include "link.h"
 #include "frame.h"
 #include "bsp_pwm.h"
@@ -99,10 +100,10 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
  */
 static const int16_t app_demo_pose[][4] =
 {
-    {  90,  55,  90, 135 },   /* 起始：肩 55°             */
-    { 125, 120,  76, 144 },   /* 肩 55 -> 120，其余同时动 */
-    { 125, 120,  76, 132 },   /* 夹爪闭合                 */
-    {  90,  55,  90, 135 }    /* 回到起点                 */
+    {  60,  55,  90, 135 },   /* 起始：底座 60°                  */
+    { 140, 120,  76, 144 },   /* 底座 60->140、肩肘夹爪同时动    */
+    { 140, 120,  76, 132 },   /* 夹爪闭合                        */
+    {  60,  55,  90, 135 }    /* 回起点                          */
 };
 
 #define APP_DEMO_POSE_NUM   (sizeof(app_demo_pose) / sizeof(app_demo_pose[0]))
@@ -177,6 +178,7 @@ int main(void)
 
   /* T4：MPU6050 初始化与静止零偏校准（未接模块时降级运行） */
   Attitude_Init();
+  SelfCheck_SetLedFast(MPU6050_IsPresent() == 0);   /* MPU 未检测到则 LED 快闪 */
 
   /* T5a：上位机链路层初始化（传输层暂用 USART1） */
   Link_Init(link_send_uart);
@@ -273,6 +275,7 @@ int main(void)
 
     /* 演示：仅在自动模式下推进；上一个位姿到位后停顿 600 ms 再下一个 */
     if ((app_demo_run != 0u) && (Homing_IsHomed() != 0) && (Interp_IsBusy() == 0) &&
+        (Attitude_IsFault() == 0) &&   /* T4 故障时暂停演示 */
         ((HAL_GetTick() - app_pose_tick) >= APP_DEMO_DWELL_MS))
     {
 #if APP_DEMO_STEP_MODE

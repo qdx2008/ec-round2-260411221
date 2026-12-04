@@ -50,4 +50,7 @@ const mpu6050_data_t *MPU6050_GetLast(void);
 /** 是否已成功初始化 */
 int MPU6050_IsPresent(void);
 
+/** 最近一次读到的 WHO_AM_I（诊断用） */
+uint8_t MPU6050_GetWhoAmI(void);
+
 #endif /* MPU6050_H */

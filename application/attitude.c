@@ -26,6 +26,10 @@ static uint32_t s_last_log_ms;
 static uint32_t s_last_retry_ms;
 static uint32_t s_fault_since_ms;
 static uint8_t  s_fault;
+
+/* I2C 引脚电平诊断（内部上拉输入测得，供调试器读取） */
+volatile uint8_t g_diag_scl;
+volatile uint8_t g_diag_sda;
 static uint8_t  s_sensor;
 
 /* 目标与实测俯仰角，单位 0.1°（避免使用浮点 printf） */
@@ -43,6 +47,27 @@ static float target_pitch_deg(void)
 
 void Attitude_Init(void)
 {
+    /*
+     * I2C 引脚电平诊断：
+     * 临时把 PB6/PB7 配成内部上拉输入读取电平，
+     *   读到 1 = 线上有上拉（模块已供电，正常）
+     *   读到 0 = 被外部拉低（短路到 GND，或模块把线拉死）
+     * 读完后恢复 I2C 功能。
+     */
+    {
+        GPIO_InitTypeDef g = {0};
+        g.Pin  = GPIO_PIN_6 | GPIO_PIN_7;
+        g.Mode = GPIO_MODE_INPUT;
+        g.Pull = GPIO_PULLUP;
+        HAL_GPIO_Init(GPIOB, &g);
+        HAL_Delay(2u);
+        const uint32_t idr = GPIOB->IDR;
+        g_diag_scl = (uint8_t)((idr >> 6) & 1u);
+        g_diag_sda = (uint8_t)((idr >> 7) & 1u);
+        HAL_I2C_DeInit(&hi2c1);
+        MX_I2C1_Init();
+    }
+
     s_last_sample_ms = HAL_GetTick();
     s_last_good_ms   = s_last_sample_ms;
     s_last_log_ms    = s_last_sample_ms;

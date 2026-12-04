@@ -24,6 +24,7 @@ typedef enum
 static char       s_reset_reason[48];
 static led_mode_t s_led_mode;
 static uint32_t   s_led_tick;
+static uint8_t    s_fast_blink;   /* 1 = 快闪（表示 MPU 未检测到） */
 
 /**
  * @brief 读取并记录复位原因
@@ -87,6 +88,11 @@ void SelfCheck_PrintBootInfo(void)
     BSP_LOG(" 自检完成，按键切换 LED：闪烁 <-> 常亮\r\n");
 }
 
+void SelfCheck_SetLedFast(int fast)
+{
+    s_fast_blink = (fast != 0) ? 1u : 0u;
+}
+
 void SelfCheck_Task(void)
 {
     const uint32_t now = HAL_GetTick();
@@ -109,7 +115,8 @@ void SelfCheck_Task(void)
     }
 
     /* LED 1 Hz 闪烁 */
-    if ((s_led_mode == LED_MODE_BLINK) && ((now - s_led_tick) >= LED_BLINK_HALF_MS))
+    const uint32_t led_half = (s_fast_blink != 0u) ? 100u : LED_BLINK_HALF_MS;
+    if ((s_led_mode == LED_MODE_BLINK) && ((now - s_led_tick) >= led_half))
     {
         s_led_tick = now;
         BSP_LED_Toggle();

@@ -24,4 +24,7 @@ void SelfCheck_PrintBootInfo(void);
  */
 void SelfCheck_Task(void);
 
+/** 让 LED 快闪（用于提示 MPU 未检测到） */
+void SelfCheck_SetLedFast(int fast);
+
 #endif /* SELFCHECK_H */

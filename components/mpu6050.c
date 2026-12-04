@@ -17,8 +17,16 @@
 #define REG_PWR_MGMT_1      (0x6Bu)
 #define REG_WHO_AM_I        (0x75u)
 
-/* WHO_AM_I 应答值（屏蔽低 1 位版本号） */
-#define MPU6050_WHOAMI_VAL  (0x68u)
+/* WHO_AM_I 应答值：兼容 MPU6050 / MPU6500 / MPU9250 等常见模块
+ *   0x68 MPU6050    0x70 MPU6500    0x71 MPU9250(MPU6500 核)
+ *   0x73 MPU9250    0x98 部分国产兼容片
+ * 这些芯片的加速度/陀螺寄存器布局一致，可直接复用。
+ */
+#define MPU6050_WHOAMI_MPU6050  (0x68u)
+#define MPU6050_WHOAMI_MPU6500  (0x70u)
+#define MPU6050_WHOAMI_MPU9250  (0x71u)
+#define MPU6050_WHOAMI_MPU9255  (0x73u)
+#define MPU6050_WHOAMI_COMPAT   (0x98u)
 
 #define MPU6050_I2C_TIMEOUT_MS  (20u)
 
@@ -31,17 +39,19 @@
 static mpu6050_data_t s_data;
 static float          s_gyro_bias[3];
 static uint8_t        s_present;
+static uint8_t        s_whoami;                     /* 最近一次读到的 WHO_AM_I */
+static uint8_t        s_addr = MPU6050_ADDR_7BIT;    /* 实际应答的 7 位地址 */
 
 static int write_reg(uint8_t reg, uint8_t value)
 {
-    return (HAL_I2C_Mem_Write(&hi2c1, (uint16_t)(MPU6050_ADDR_7BIT << 1), reg,
+    return (HAL_I2C_Mem_Write(&hi2c1, (uint16_t)(s_addr << 1), reg,
                               I2C_MEMADD_SIZE_8BIT, &value, 1u, MPU6050_I2C_TIMEOUT_MS) == HAL_OK)
            ? 0 : -1;
 }
 
 static int read_regs(uint8_t reg, uint8_t *buf, uint16_t len)
 {
-    return (HAL_I2C_Mem_Read(&hi2c1, (uint16_t)(MPU6050_ADDR_7BIT << 1), reg,
+    return (HAL_I2C_Mem_Read(&hi2c1, (uint16_t)(s_addr << 1), reg,
                              I2C_MEMADD_SIZE_8BIT, buf, len, MPU6050_I2C_TIMEOUT_MS) == HAL_OK)
            ? 0 : -1;
 }
@@ -52,15 +62,33 @@ int MPU6050_Init(void)
 
     s_present = 0u;
 
-    if (read_regs(REG_WHO_AM_I, &who, 1u) != 0)
+    /* AD0 悬空为 0x68，接高电平为 0x69：两个地址都试一次 */
+    uint8_t detected = 0u;
+    for (uint8_t i = 0u; i < 2u; i++)
+    {
+        s_addr = (uint8_t)(MPU6050_ADDR_7BIT + i);
+        if (read_regs(REG_WHO_AM_I, &who, 1u) == 0)
+        {
+            detected = 1u;
+            break;
+        }
+    }
+    if (detected == 0u)
     {
         return -1;
     }
 
-    if ((who & 0xFEu) != MPU6050_WHOAMI_VAL)
+    const uint8_t who_base = (uint8_t)(who & 0xFEu);
+    if ((who_base != MPU6050_WHOAMI_MPU6050) &&
+        (who_base != MPU6050_WHOAMI_MPU6500) &&
+        (who_base != MPU6050_WHOAMI_MPU9250) &&
+        (who_base != MPU6050_WHOAMI_MPU9255) &&
+        (who_base != MPU6050_WHOAMI_COMPAT))
     {
+        s_whoami = who;      /* 记录实际值便于诊断 */
         return -1;
     }
+    s_whoami = who;
 
     /* 唤醒，选择 PLL 时钟源 */
     if (write_reg(REG_PWR_MGMT_1, 0x01u) != 0)
@@ -177,4 +205,9 @@ const mpu6050_data_t *MPU6050_GetLast(void)
 int MPU6050_IsPresent(void)
 {
     return (int)s_present;
+}
+
+uint8_t MPU6050_GetWhoAmI(void)
+{
+    return s_whoami;
 }
