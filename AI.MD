@@ -36,6 +36,8 @@
 
 | 16 | 2026-12-03 | `application/servo_config.h`、`Core/Src/main.c`、`application/attitude.c` | 肩关节行程扩到 55~120、夹爪放松到 132/144、演示动作成型；新增 I2C 总线扫描诊断 | 采用 | 实机确认行程合理；编译 0 警告 | `0a929f8` |
 
+| 17 | 2026-12-04 | `application/servo_config.h`、`Core/Src/main.c` | 演示改为插补模式并把速度降到 25°/s、加速度 60°/s²，动作平缓不卡 | 采用 | 实机连续运行无卡顿；编译 0 警告 | `f11da07` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
