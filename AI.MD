@@ -38,6 +38,8 @@
 
 | 17 | 2026-12-04 | `application/servo_config.h`、`Core/Src/main.c` | 演示改为插补模式并把速度降到 25°/s、加速度 60°/s²，动作平缓不卡 | 采用 | 实机连续运行无卡顿；编译 0 警告 | `f11da07` |
 
+| 18 | 2026-12-04 | `Core/Src/i2c.c`、`components/mpu6050.*`、`application/attitude.c`、`application/selfcheck.c`、`Core/Src/main.c` | T4 接通：I2C 降速至 100kHz、MPU 多型号/双地址兼容、引脚电平诊断、LED 快闪提示、故障暂停演示 | 采用 | 实机识别成功且俯仰角正常变化；编译 0 警告 | `83caecb` |
+
 ## 3. 未采用的部分
 
 | 方案 | 放弃原因 |
