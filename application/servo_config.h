@@ -95,8 +95,8 @@
  * 这两个数直接决定插补总时长：调大 = 动作更快，但更容易丢步、啸叫、
  * 甚至因电流冲击导致主控复位。调参时建议每次只动一个，观察实测效果。
  */
-#define SERVO_VMAX_DEG_PER_S    (60.0f)
-#define SERVO_AMAX_DEG_PER_S2   (200.0f)
+#define SERVO_VMAX_DEG_PER_S    (25.0f)
+#define SERVO_AMAX_DEG_PER_S2   (60.0f)
 
 /* ============ 四、控制节拍 ============ */
 /*

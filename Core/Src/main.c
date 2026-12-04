@@ -82,7 +82,7 @@ static void link_send_uart(const uint8_t *data, uint32_t len)
  */
 #define APP_CALIB_MODE   (0)
 /* 1 = 演示用直接赋值（与验证过的简单代码一致）；0 = 用插补 */
-#define APP_DEMO_STEP_MODE  (1)
+#define APP_DEMO_STEP_MODE  (0)
 #define APP_CALIB_STEP   (10)     /* 每次转多少度 */
 #define APP_CALIB_MS     (1500u)  /* 每步间隔 */
 /* 要标定的轴：0 底座 / 1 肩 / 2 肘 / 3 夹爪 */
