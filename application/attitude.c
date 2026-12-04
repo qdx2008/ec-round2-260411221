@@ -29,6 +29,8 @@ static uint8_t  s_fault;
 
 /* I2C 引脚电平诊断（内部上拉输入测得，供调试器读取） */
 volatile uint8_t g_diag_scl;
+volatile uint8_t g_ack68;
+volatile uint8_t g_ack69;
 volatile uint8_t g_diag_sda;
 static uint8_t  s_sensor;
 
@@ -188,6 +190,23 @@ void Attitude_Task(void)
         if ((s_fault == 0u) && ((now - s_last_good_ms) >= ATT_FAULT_TIMEOUT_MS))
         {
             enter_safe_state();
+        }
+
+        /*
+         * I2C 总线恢复：
+         * 拔线或从机把 SDA 拉死时，HAL 会一直返回 BUSY，仅靠重读无法恢复。
+         * 每 2 秒重新初始化一次 I2C 外设（复位状态机），再尝试读一次。
+         */
+        if ((now - s_last_retry_ms) >= 2000u)
+        {
+            s_last_retry_ms = now;
+            (void)HAL_I2C_DeInit(&hi2c1);
+            MX_I2C1_Init();
+            if (MPU6050_Read(NULL) == 0)
+            {
+                s_last_good_ms = now;
+                leave_safe_state();
+            }
         }
     }
 
